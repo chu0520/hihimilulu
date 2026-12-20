@@ -1,0 +1,1787 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>走在綠蔭下——淡江校園微氣候踩點探索</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts (Noto Sans TC & Inter) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <!-- 引入 Font Awesome 圖示庫 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans TC', 'sans-serif'],
+                    },
+                    colors: {
+                        forest: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                            700: '#15803d',
+                            800: '#166534',
+                            900: '#14532d',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* 畫面切換淡入動畫，營造 App 前進感 */
+        .step-view {
+            display: none;
+            animation: slideFadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .step-view.active {
+            display: block;
+        }
+        @keyframes slideFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(12px) scale(0.99);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        /* 柔和環境光暈背景 */
+        .ambient-bg {
+            background-color: #f4f7f5;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(34, 197, 94, 0.12) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(20, 184, 166, 0.10) 0px, transparent 45%),
+                radial-gradient(at 100% 100%, rgba(245, 158, 11, 0.08) 0px, transparent 50%),
+                radial-gradient(at 0% 100%, rgba(16, 185, 129, 0.08) 0px, transparent 50%);
+            background-attachment: fixed;
+        }
+        /* 毛玻璃質感 */
+        .glass-header {
+            background: rgba(255, 255, 255, 0.82);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+        }
+        /* 精緻卡片陰影 */
+        .premium-card {
+            box-shadow: 0 20px 45px -15px rgba(20, 83, 45, 0.08), 0 4px 12px -2px rgba(15, 23, 42, 0.04);
+        }
+        /* 按鈕懸浮光澤與微抬升 */
+        .btn-lift {
+            transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .btn-lift:hover {
+            transform: translateY(-2px);
+        }
+        .btn-lift:active {
+            transform: translateY(0);
+        }
+        .map-pin {
+            transition: all 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .map-pin:hover, .map-pin.active {
+            transform: translate(-50%, -50%) scale(1.18);
+            z-index: 30;
+        }
+        @keyframes pulse-ring {
+            0% { transform: scale(0.85); opacity: 0.75; }
+            100% { transform: scale(2.2); opacity: 0; }
+        }
+        .pin-pulse::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 9999px;
+            background-color: inherit;
+            animation: pulse-ring 1.8s infinite;
+            z-index: -1;
+        }
+        /* 自訂 AR 滑桿樣式 */
+        input[type="range"]#ar-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 9999px;
+            background: #34d399;
+            border: 3px solid #ffffff;
+            box-shadow: 0 0 12px rgba(52, 211, 153, 0.7);
+            cursor: pointer;
+            transition: transform 0.15s ease;
+        }
+        input[type="range"]#ar-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        /* 隱藏 number input 預設上下箭頭讓介面更乾淨 */
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+        /* 正午太陽與光芒動畫 */
+        @keyframes sunSpin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        @keyframes sunPulse {
+            0%, 100% { transform: scale(1); opacity: 0.85; }
+            50% { transform: scale(1.18); opacity: 0.55; }
+        }
+        .sun-rays {
+            animation: sunSpin 18s linear infinite;
+        }
+        .sun-glow {
+            animation: sunPulse 3.5s ease-in-out infinite;
+        }
+        /* 傍晚星光與雲朵漂浮動畫 */
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.25; transform: scale(0.8); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+        .star-twinkle {
+            animation: twinkle 2.8s ease-in-out infinite;
+        }
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+        }
+        .moon-float {
+            animation: floatSlow 4s ease-in-out infinite;
+        }
+        /* 地圖晝夜平滑過渡 */
+        #map-time-overlay {
+            transition: background 0.7s ease, opacity 0.7s ease;
+        }
+        #day-fx, #evening-fx {
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+        /* AR 炎熱區：熱浪上升動畫 */
+        @keyframes heatWave {
+            0% { transform: translateY(18px) scaleX(0.95); opacity: 0; }
+            45% { opacity: 0.45; }
+            100% { transform: translateY(-28px) scaleX(1.08); opacity: 0; }
+        }
+        .heat-wave {
+            animation: heatWave 2.8s ease-in-out infinite;
+        }
+        /* AR 林蔭區：樹葉飄逸與微風流動動畫 */
+        @keyframes leafDrift {
+            0% { transform: translate(0, -15px) rotate(0deg); opacity: 0; }
+            15% { opacity: 0.85; }
+            85% { opacity: 0.75; }
+            100% { transform: translate(-45px, 190px) rotate(240deg); opacity: 0; }
+        }
+        .leaf-drift {
+            animation: leafDrift 5.5s linear infinite;
+        }
+        @keyframes windFlow {
+            0% { transform: translateX(60px); opacity: 0; }
+            30% { opacity: 0.5; }
+            70% { opacity: 0.45; }
+            100% { transform: translateX(-140px); opacity: 0; }
+        }
+        .wind-flow {
+            animation: windFlow 3.6s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="ambient-bg text-slate-800 antialiased min-h-screen flex flex-col justify-between selection:bg-forest-500 selection:text-white">
+
+    <!-- 自訂提示訊息框 (Toast，取代 alert) -->
+    <div id="toast-box" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[100] hidden items-center gap-2.5 bg-slate-900/95 backdrop-blur-md text-white text-xs sm:text-sm font-bold px-5 py-3 rounded-2xl shadow-2xl border border-white/15 transition-all">
+        <i id="toast-icon" class="fa-solid fa-circle-info text-forest-400"></i>
+        <span id="toast-msg">提示訊息</span>
+    </div>
+
+    <!-- 頂部導覽與步驟進度列 (毛玻璃懸浮質感) -->
+    <header class="sticky top-0 z-50 glass-header border-b border-slate-200/70 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
+            <!-- 左側：返回上一步按鈕 -->
+            <button id="btn-top-back" onclick="prevStep()" class="invisible flex items-center space-x-1.5 text-sm font-bold text-slate-600 hover:text-forest-700 bg-white/80 hover:bg-forest-50 border border-slate-200/80 px-3.5 py-2 rounded-xl shadow-sm transition">
+                <i class="fa-solid fa-arrow-left"></i>
+                <span class="hidden sm:inline">返回上一步</span>
+            </button>
+
+            <!-- 中間：目前關卡標題 -->
+            <div class="flex items-center space-x-2.5">
+                <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-forest-500 to-teal-600 text-white flex items-center justify-center shadow-md shadow-forest-500/20">
+                    <i class="fa-solid fa-tree text-sm"></i>
+                </div>
+                <span id="header-step-title" class="font-extrabold text-sm sm:text-base text-slate-900 tracking-tight truncate max-w-[180px] sm:max-w-none">走在綠蔭下 · 任務起點</span>
+            </div>
+
+            <!-- 右側：步驟數字標示 -->
+            <div class="text-xs font-extrabold text-forest-800 bg-gradient-to-r from-forest-100 to-emerald-100 border border-forest-200/80 px-3 py-1.5 rounded-xl whitespace-nowrap shadow-sm">
+                階段 <span id="header-step-num" class="text-forest-600">1</span> / 5
+            </div>
+        </div>
+        <!-- 連續前進漸層進度條 -->
+        <div class="w-full bg-slate-200/70 h-1.5 overflow-hidden">
+            <div id="top-progress-bar" class="bg-gradient-to-r from-forest-500 via-emerald-500 to-teal-500 h-1.5 transition-all duration-500 ease-out" style="width: 20%;"></div>
+        </div>
+    </header>
+
+    <!-- 主內容區：單一畫面容器 -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 sm:py-10 flex flex-col justify-center">
+
+        <!-- ========================================================= -->
+        <!-- 階段 1：任務起點與前測問卷 -->
+        <!-- ========================================================= -->
+        <section id="step-1" class="step-view active">
+            <div class="bg-white/95 backdrop-blur-sm rounded-[2rem] border border-white premium-card overflow-hidden">
+                <div class="bg-gradient-to-br from-forest-900 via-forest-800 to-teal-900 text-white p-7 sm:p-11 relative overflow-hidden">
+                    <div class="absolute -top-20 -right-20 w-72 h-72 bg-emerald-400/20 rounded-full blur-3xl pointer-events-none"></div>
+                    <div class="inline-flex items-center space-x-2 bg-white/15 backdrop-blur-sm border border-white/20 rounded-full px-3.5 py-1.5 text-xs text-forest-100 mb-4 relative z-10">
+                        <i class="fa-solid fa-location-dot text-forest-300"></i>
+                        <span>淡江大學校園實地踩點任務</span>
+                    </div>
+                    <h1 class="text-2xl sm:text-4xl font-black tracking-tight mb-3 relative z-10">
+                        走在綠蔭下：校園微氣候踩點大探索
+                    </h1>
+                    <p class="text-sm sm:text-base text-forest-100/90 leading-relaxed max-w-2xl relative z-10">
+                        歡迎加入校園微氣候調查隊！本活動共有 5 個階段，請跟著畫面指示一步步前進，完成校園 4 個樣點的實地測溫踩點與挑戰任務。
+                    </p>
+                </div>
+
+                <div class="p-6 sm:p-9 space-y-6">
+                    <!-- 任務路線圖預覽 -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <div class="p-4 rounded-2xl bg-forest-50 border border-forest-200 text-center shadow-sm">
+                            <span class="text-xs font-bold text-forest-700 block">階段 1</span>
+                            <span class="text-sm font-extrabold text-slate-800 mt-1 block">填寫前測問卷</span>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-center">
+                            <span class="text-xs font-bold text-slate-500 block">階段 2</span>
+                            <span class="text-sm font-extrabold text-slate-800 mt-1 block">校園 4 點實測踩點</span>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-center">
+                            <span class="text-xs font-bold text-slate-500 block">階段 3</span>
+                            <span class="text-sm font-extrabold text-slate-800 mt-1 block">AR 熱感透視鏡</span>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-center">
+                            <span class="text-xs font-bold text-slate-500 block">階段 4-5</span>
+                            <span class="text-sm font-extrabold text-slate-800 mt-1 block">互動遊戲與後測</span>
+                        </div>
+                    </div>
+
+                    <!-- 前測任務卡片 -->
+                    <div class="bg-gradient-to-r from-amber-50 via-orange-50/50 to-amber-50 border border-amber-200 rounded-2xl p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm">
+                        <div>
+                            <span class="text-xs font-bold text-amber-800 bg-amber-200/70 px-2.5 py-0.5 rounded-md">出發前暖身 · 約 3 分鐘</span>
+                            <h2 class="text-lg font-bold text-slate-900 mt-1.5">先完成 Google 表單前測問卷</h2>
+                            <p class="text-xs sm:text-sm text-slate-600 mt-0.5">回答 5 題環境知識題目，測試你對校園鋪面與樹蔭降溫的初始想法。</p>
+                        </div>
+                        <a href="https://forms.gle/z8JKrzzqAGn612HF8" target="_blank" rel="noopener noreferrer" class="shrink-0 btn-lift bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-bold text-sm px-5 py-3 rounded-xl shadow-md flex items-center space-x-2">
+                            <span>開啟前測表單</span>
+                            <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                        </a>
+                    </div>
+
+                    <!-- 底部前進按鈕 -->
+                    <div class="pt-2 flex justify-end">
+                        <button onclick="goToStep(2)" class="w-full sm:w-auto btn-lift bg-gradient-to-r from-forest-600 to-teal-600 hover:from-forest-700 hover:to-teal-700 text-white font-bold text-base px-8 py-4 rounded-2xl shadow-lg shadow-forest-600/20 flex items-center justify-center space-x-2">
+                            <span>我已完成前測，前往校園踩點地圖</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 階段 2：淡江校園 4 大樣點實地踩點與測溫輸入 -->
+        <!-- ========================================================= -->
+        <section id="step-2" class="step-view">
+            <div class="bg-white/95 backdrop-blur-sm rounded-[2rem] border border-white premium-card p-5 sm:p-7">
+                <!-- 頂部踩點進度與時段切換 -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-4 border-b border-slate-100">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="bg-forest-600 text-white text-xs font-bold px-2.5 py-0.5 rounded-md">校園實地踩點</span>
+                            <span class="text-xs font-bold text-forest-700">已踩點：<span id="checked-count">0</span> / 4 個樣點</span>
+                        </div>
+                        <h2 class="text-lg sm:text-xl font-bold text-slate-900 mt-1">請前往淡江校園 4 個指定地點測量地表溫度</h2>
+                    </div>
+
+                    <!-- 時段切換與範例按鈕 -->
+                    <div class="flex flex-wrap items-center gap-2">
+                        <div class="inline-flex bg-slate-100 p-1 rounded-xl border border-slate-200">
+                            <button id="btn-noon" onclick="switchTime('noon')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-amber-600 shadow-sm transition">
+                                <i class="fa-solid fa-sun mr-1"></i>正午測量
+                            </button>
+                            <button id="btn-evening" onclick="switchTime('evening')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">
+                                <i class="fa-solid fa-cloud-sun mr-1"></i>傍晚測量
+                            </button>
+                        </div>
+                        <button onclick="fillDemoData()" class="text-xs font-bold text-forest-700 bg-forest-50 hover:bg-forest-100 border border-forest-200 px-3 py-2 rounded-xl transition">
+                            <i class="fa-solid fa-wand-magic-sparkles mr-1"></i>帶入範例
+                        </button>
+                        <button onclick="resetAllMeasurements()" title="清空數據" class="text-xs font-semibold text-slate-500 hover:text-slate-700 bg-slate-100 px-2.5 py-2 rounded-xl transition">
+                            <i class="fa-solid fa-rotate-left"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 踩點快速選擇膠囊列 -->
+                <div class="grid grid-cols-4 gap-2 mb-4">
+                    <button onclick="selectSpot('A')" id="tab-spot-A" class="p-2.5 rounded-xl border-2 border-forest-600 bg-forest-50 text-left transition">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-black text-forest-800">A 點</span>
+                            <span id="status-icon-A" class="text-[11px] text-slate-400"><i class="fa-regular fa-circle"></i></span>
+                        </div>
+                        <span class="text-xs font-bold text-slate-800 block truncate">蛋捲廣場</span>
+                    </button>
+                    <button onclick="selectSpot('B')" id="tab-spot-B" class="p-2.5 rounded-xl border-2 border-slate-200 bg-white text-left transition">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-black text-slate-700">B 點</span>
+                            <span id="status-icon-B" class="text-[11px] text-slate-400"><i class="fa-regular fa-circle"></i></span>
+                        </div>
+                        <span class="text-xs font-bold text-slate-800 block truncate">蛋捲廣場旁陽光草坪</span>
+                    </button>
+                    <button onclick="selectSpot('C')" id="tab-spot-C" class="p-2.5 rounded-xl border-2 border-slate-200 bg-white text-left transition">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-black text-slate-700">C 點</span>
+                            <span id="status-icon-C" class="text-[11px] text-slate-400"><i class="fa-regular fa-circle"></i></span>
+                        </div>
+                        <span class="text-xs font-bold text-slate-800 block truncate">林間步道</span>
+                    </button>
+                    <button onclick="selectSpot('D')" id="tab-spot-D" class="p-2.5 rounded-xl border-2 border-slate-200 bg-white text-left transition">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-black text-slate-700">D 點</span>
+                            <span id="status-icon-D" class="text-[11px] text-slate-400"><i class="fa-regular fa-circle"></i></span>
+                        </div>
+                        <span class="text-xs font-bold text-slate-800 block truncate">陽光草坪</span>
+                    </button>
+                </div>
+
+                <!-- 地圖與輸入雙欄區 -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+                    <!-- 左側：淡江校園踩點地圖 (含正午太陽 / 傍晚橘紅晚霞動畫) -->
+                    <div class="lg:col-span-6 bg-sky-100 rounded-2xl border border-slate-200 relative overflow-hidden min-h-[280px] sm:min-h-[330px] flex flex-col justify-between p-3 shadow-inner">
+                        <svg class="absolute inset-0 w-full h-full object-cover" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice">
+                            <!-- 天空與雲層 -->
+                            <defs>
+                                <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0%" stop-color="#bae6fd" />
+                                    <stop offset="100%" stop-color="#e0f2fe" />
+                                </linearGradient>
+                                <linearGradient id="lawnGrad" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0%" stop-color="#65a30d" />
+                                    <stop offset="100%" stop-color="#84cc16" />
+                                </linearGradient>
+                            </defs>
+                            <rect width="800" height="500" fill="url(#skyGrad)" />
+
+                            <!-- 遠方山脈 (大屯山系) -->
+                            <path d="M 0 180 Q 120 90 260 110 T 520 65 Q 640 85 800 130 L 800 220 L 0 220 Z" fill="#94a3b8" opacity="0.55" />
+                            <path d="M 180 175 Q 320 115 440 130 T 680 110 L 800 165 L 800 225 L 180 225 Z" fill="#64748b" opacity="0.45" />
+
+                            <!-- 左後方建築群 -->
+                            <rect x="0" y="135" width="230" height="90" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2" />
+                            <rect x="18" y="150" width="18" height="12" fill="#94a3b8" opacity="0.6" />
+                            <rect x="44" y="150" width="18" height="12" fill="#94a3b8" opacity="0.6" />
+                            <rect x="70" y="150" width="18" height="12" fill="#94a3b8" opacity="0.6" />
+                            <rect x="18" y="172" width="18" height="12" fill="#94a3b8" opacity="0.6" />
+                            <rect x="44" y="172" width="18" height="12" fill="#94a3b8" opacity="0.6" />
+
+                            <!-- 中央主建築 (驚聲/圖書館大樓) -->
+                            <rect x="265" y="45" width="135" height="175" rx="4" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="2" />
+                            <rect x="385" y="42" width="75" height="178" rx="3" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2" />
+                            <rect x="442" y="42" width="18" height="178" fill="#475569" opacity="0.7" />
+                            <!-- 大樓窗格 -->
+                            <rect x="280" y="65" width="14" height="14" fill="#64748b" opacity="0.6" />
+                            <rect x="302" y="65" width="14" height="14" fill="#64748b" opacity="0.6" />
+                            <rect x="324" y="65" width="14" height="14" fill="#64748b" opacity="0.6" />
+                            <rect x="280" y="88" width="90" height="16" fill="#475569" opacity="0.55" />
+                            <rect x="280" y="114" width="90" height="14" fill="#64748b" opacity="0.45" />
+                            <rect x="280" y="138" width="90" height="14" fill="#64748b" opacity="0.45" />
+                            <!-- 低樓層圓弧建築 -->
+                            <path d="M 245 190 Q 315 170 385 190 L 385 245 L 245 245 Z" fill="#fef3c7" stroke="#d6d3d1" stroke-width="2" />
+
+                            <!-- 右側大樓群 -->
+                            <rect x="610" y="75" width="190" height="150" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2" />
+                            <rect x="630" y="95" width="150" height="40" fill="#94a3b8" opacity="0.35" />
+                            <rect x="630" y="148" width="150" height="60" fill="#cbd5e1" opacity="0.5" />
+
+                            <!-- 中央翠綠大草坪 (D 點區) -->
+                            <path d="M 80 265 Q 350 220 800 250 L 800 500 L 80 500 Z" fill="url(#lawnGrad)" />
+
+                            <!-- 白色蜿蜒步道 -->
+                            <path d="M 380 240 Q 410 275 310 315 Q 245 360 155 445" stroke="#f8fafc" stroke-width="14" stroke-linecap="round" fill="none" />
+                            <path d="M 310 315 Q 350 340 375 415" stroke="#f8fafc" stroke-width="12" stroke-linecap="round" fill="none" />
+
+                            <!-- 前排灰色水泥廣場 (A 點區) -->
+                            <polygon points="160,445 520,445 560,500 185,500" fill="#cbd5e1" stroke="#94a3b8" stroke-width="2" />
+                            <polygon points="560,425 800,400 800,500 580,500" fill="#e2e8f0" opacity="0.85" />
+
+                            <!-- 左側柏油道路與斑馬線 (B 點區) -->
+                            <polygon points="0,240 42,240 150,500 0,500" fill="#64748b" />
+                            <line x1="15" y1="240" x2="72" y2="500" stroke="#facc15" stroke-width="3" stroke-dasharray="18,12" opacity="0.7" />
+                            <!-- 斑馬線 -->
+                            <rect x="8" y="468" width="10" height="24" fill="#f8fafc" transform="skewX(15)" />
+                            <rect x="28" y="468" width="10" height="24" fill="#f8fafc" transform="skewX(15)" />
+                            <rect x="48" y="468" width="10" height="24" fill="#f8fafc" transform="skewX(15)" />
+                            <rect x="68" y="468" width="10" height="24" fill="#f8fafc" transform="skewX(15)" />
+
+                            <!-- 圓環與白色地標雕塑 -->
+                            <ellipse cx="305" cy="285" rx="68" ry="24" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2" />
+                            <ellipse cx="305" cy="280" rx="52" ry="18" fill="#cbd5e1" />
+                            <ellipse cx="305" cy="276" rx="36" ry="12" fill="#f8fafc" />
+                            <path d="M 294 274 L 298 215 Q 308 205 314 220 L 318 274 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+
+                            <!-- 左側茂密大榕樹群 (C 點林蔭區) -->
+                            <circle cx="95" cy="245" r="52" fill="#166534" />
+                            <circle cx="155" cy="245" r="56" fill="#15803d" />
+                            <circle cx="120" cy="285" r="48" fill="#14532d" />
+                            <circle cx="185" cy="280" r="42" fill="#22c55e" opacity="0.85" />
+                            <circle cx="65" cy="275" r="38" fill="#15803d" />
+                            <!-- 小行道樹與椰子樹 -->
+                            <line x1="460" y1="245" x2="460" y2="165" stroke="#78350f" stroke-width="5" />
+                            <circle cx="460" cy="162" r="18" fill="#166534" />
+                            <line x1="495" y1="250" x2="495" y2="175" stroke="#78350f" stroke-width="4" />
+                            <circle cx="495" cy="172" r="15" fill="#15803d" />
+                            <circle cx="425" cy="268" r="22" fill="#15803d" />
+
+                            <!-- 右下與右側樹木 -->
+                            <circle cx="715" cy="255" r="45" fill="#15803d" />
+                            <circle cx="765" cy="285" r="48" fill="#166534" />
+                            <circle cx="640" cy="365" r="32" fill="#4d7c0f" opacity="0.85" />
+                            <circle cx="515" cy="455" r="52" fill="#166534" opacity="0.92" />
+                            <circle cx="605" cy="465" r="58" fill="#15803d" opacity="0.9" />
+                            <circle cx="695" cy="470" r="50" fill="#14532d" opacity="0.9" />
+                        </svg>
+
+                        <!-- 晝夜色調濾鏡層 -->
+                        <div id="map-time-overlay" class="absolute inset-0 pointer-events-none z-[5]" style="background: radial-gradient(circle at 85% 15%, rgba(254, 240, 138, 0.35), transparent 55%);"></div>
+
+                        <!-- 正午動畫：旋轉太陽與光芒 -->
+                        <div id="day-fx" class="absolute top-3 right-3 z-10 pointer-events-none flex items-center justify-center w-16 h-16 opacity-100">
+                            <div class="sun-glow absolute inset-0 rounded-full bg-amber-300/40 blur-md"></div>
+                            <div class="sun-rays absolute inset-1 border-2 border-dashed border-amber-400/80 rounded-full"></div>
+                            <div class="w-9 h-9 rounded-full bg-gradient-to-br from-yellow-300 to-amber-500 shadow-lg flex items-center justify-center text-white text-sm">
+                                <i class="fa-solid fa-sun"></i>
+                            </div>
+                        </div>
+
+                        <!-- 傍晚動畫：橘紅晚霞、彎月與微閃星光 -->
+                        <div id="evening-fx" class="absolute top-3 right-3 z-10 pointer-events-none w-24 h-16 opacity-0">
+                            <span class="star-twinkle absolute top-1 left-2 text-amber-100 text-[10px]"><i class="fa-solid fa-star"></i></span>
+                            <span class="star-twinkle absolute top-6 left-6 text-yellow-200 text-[8px]" style="animation-delay: 0.9s;"><i class="fa-solid fa-star"></i></span>
+                            <span class="star-twinkle absolute top-2 left-10 text-white text-[9px]" style="animation-delay: 1.7s;"><i class="fa-solid fa-star"></i></span>
+                            <div class="moon-float absolute top-1 right-1 w-10 h-10 rounded-full bg-gradient-to-br from-orange-200 via-amber-300 to-orange-500 shadow-[0_0_20px_rgba(251,146,60,0.8)] flex items-center justify-center text-orange-950/80 text-lg">
+                                <i class="fa-solid fa-moon"></i>
+                            </div>
+                        </div>
+
+                        <!-- 迷你熱度圖例 -->
+                        <div class="relative z-10 bg-white/90 backdrop-blur-sm px-2.5 py-1.5 rounded-lg border border-slate-200 self-start text-[11px] flex flex-wrap gap-2 shadow-sm">
+                            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-red-600"></span>&gt;45°C</span>
+                            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-orange-500"></span>38-45°C</span>
+                            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-400"></span>32-37°C</span>
+                            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-600"></span>&lt;32°C</span>
+                        </div>
+
+                        <!-- 踩點大頭針 A, B, C, D (依實景照片位置重新對位) -->
+                        <button onclick="selectSpot('A')" id="pin-A" style="top: 86%; left: 38%;" class="map-pin active absolute z-20 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center cursor-pointer">
+                            <div id="badge-A" class="pin-pulse relative w-10 h-10 rounded-full bg-slate-500 text-white font-bold shadow-lg border-2 border-white flex items-center justify-center text-sm">A</div>
+                            <span class="mt-1 bg-slate-900/85 text-white text-[11px] font-semibold px-2 py-0.5 rounded shadow whitespace-nowrap">蛋捲廣場 <span id="pin-temp-A">待踩點</span></span>
+                        </button>
+
+                        <button onclick="selectSpot('B')" id="pin-B" style="top: 78%; left: 10%;" class="map-pin absolute z-20 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center cursor-pointer">
+                            <div id="badge-B" class="relative w-10 h-10 rounded-full bg-slate-500 text-white font-bold shadow-lg border-2 border-white flex items-center justify-center text-sm">B</div>
+                            <span class="mt-1 bg-slate-900/85 text-white text-[11px] font-semibold px-2 py-0.5 rounded shadow whitespace-nowrap">蛋捲廣場旁草坪 <span id="pin-temp-B">待踩點</span></span>
+                        </button>
+
+                        <button onclick="selectSpot('C')" id="pin-C" style="top: 52%; left: 18%;" class="map-pin absolute z-20 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center cursor-pointer">
+                            <div id="badge-C" class="relative w-10 h-10 rounded-full bg-slate-500 text-white font-bold shadow-lg border-2 border-white flex items-center justify-center text-sm">C</div>
+                            <span class="mt-1 bg-slate-900/85 text-white text-[11px] font-semibold px-2 py-0.5 rounded shadow whitespace-nowrap">林間步道 <span id="pin-temp-C">待踩點</span></span>
+                        </button>
+
+                        <button onclick="selectSpot('D')" id="pin-D" style="top: 66%; left: 62%;" class="map-pin absolute z-20 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center cursor-pointer">
+                            <div id="badge-D" class="relative w-10 h-10 rounded-full bg-slate-500 text-white font-bold shadow-lg border-2 border-white flex items-center justify-center text-sm">D</div>
+                            <span class="mt-1 bg-slate-900/85 text-white text-[11px] font-semibold px-2 py-0.5 rounded shadow whitespace-nowrap">陽光草坪 <span id="pin-temp-D">待踩點</span></span>
+                        </button>
+
+                        <div class="relative z-10 text-right">
+                            <span class="inline-block bg-white/90 text-slate-600 text-[11px] px-2 py-0.5 rounded border border-slate-200">
+                                <i class="fa-solid fa-location-crosshairs text-forest-600 mr-1"></i>點擊地圖圖釘切換踩點位置
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- 右側：學生現場測溫輸入與踩點打卡 -->
+                    <div class="lg:col-span-6 bg-slate-50 rounded-2xl border border-slate-200 p-4 sm:p-5 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-start justify-between border-b border-slate-200 pb-3 mb-3">
+                                <div>
+                                    <span id="detail-code" class="text-xs font-bold bg-slate-200 text-slate-700 px-2 py-0.5 rounded">樣點 A</span>
+                                    <h3 id="detail-name" class="text-lg font-bold text-slate-900 mt-1">蛋捲廣場</h3>
+                                    <p id="detail-location-hint" class="text-xs text-slate-500 mt-0.5"><i class="fa-solid fa-map-pin text-forest-600 mr-1"></i>踩點指引：請站在蛋捲廣場無遮蔭的硬鋪面中央</p>
+                                </div>
+                                <div class="text-right shrink-0">
+                                    <span class="text-[11px] text-slate-400 block">實測平均溫</span>
+                                    <span id="detail-temp" class="text-2xl sm:text-3xl font-black text-slate-400">--.-°C</span>
+                                </div>
+                            </div>
+
+                            <!-- 紅外線測溫槍 3 次輸入區 -->
+                            <div class="bg-white border border-amber-300 rounded-xl p-3.5 mb-3 shadow-sm">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="text-xs font-bold text-amber-900">
+                                        <i class="fa-solid fa-gun text-amber-600 mr-1"></i>
+                                        <span id="input-time-label">紅外線測溫槍 3 次實測 (°C)</span>
+                                    </span>
+                                    <span id="save-status" class="text-[11px] font-bold text-emerald-600 opacity-0 transition-opacity">
+                                        <i class="fa-solid fa-circle-check mr-0.5"></i>已打卡記錄
+                                    </span>
+                                </div>
+                                <div class="grid grid-cols-3 gap-2">
+                                    <div>
+                                        <label class="block text-[11px] font-semibold text-slate-500 mb-1">第 1 次</label>
+                                        <input type="number" step="0.1" min="0" max="80" id="input-m1" oninput="handleTempInput()" placeholder="43.0" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2 py-1.5 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-forest-500">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] font-semibold text-slate-500 mb-1">第 2 次</label>
+                                        <input type="number" step="0.1" min="0" max="80" id="input-m2" oninput="handleTempInput()" placeholder="43.5" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2 py-1.5 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-forest-500">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] font-semibold text-slate-500 mb-1">第 3 次</label>
+                                        <input type="number" step="0.1" min="0" max="80" id="input-m3" oninput="handleTempInput()" placeholder="43.1" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2 py-1.5 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-forest-500">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 現場環境特徵 -->
+                            <div class="bg-forest-50/80 border border-forest-200 rounded-xl p-3 text-xs text-slate-700 leading-relaxed">
+                                <span class="font-bold text-forest-800 block mb-0.5"><i class="fa-solid fa-eye mr-1"></i>現場觀察重點（<span id="detail-surface">淺灰色水泥</span>）：</span>
+                                <span id="detail-desc">水泥廣場缺乏喬木遮擋太陽短波輻射，且不透水硬鋪面缺乏水分蒸散冷卻，白天吸收熱量後迅速升溫。</span>
+                            </div>
+                        </div>
+
+                        <!-- 切換下一個踩點按鈕 -->
+                        <div class="mt-3 pt-3 border-t border-slate-200 flex items-center justify-between">
+                            <span class="text-xs text-slate-500">日夜溫差：<strong id="detail-drop" class="text-slate-800">需完成兩時段</strong></span>
+                            <button onclick="cycleNextSpot()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-3.5 py-2 rounded-lg transition flex items-center gap-1.5">
+                                <span>前往下一個校園踩點</span>
+                                <i class="fa-solid fa-forward-step"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 底部持續前進按鈕列 -->
+                <div class="mt-6 pt-4 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3">
+                    <button onclick="prevStep()" class="w-full sm:w-auto btn-lift text-slate-600 hover:text-slate-900 font-bold text-sm px-5 py-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-arrow-left"></i>
+                        <span>返回前測說明</span>
+                    </button>
+                    <button onclick="goToStep(3)" class="w-full sm:w-auto btn-lift bg-gradient-to-r from-forest-600 to-teal-600 hover:from-forest-700 hover:to-teal-700 text-white font-bold text-sm sm:text-base px-7 py-3.5 rounded-xl shadow-md transition flex items-center justify-center gap-2">
+                        <span>踩點完成，進入 AR 熱感透視鏡</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 階段 3：AR 實境熱感透視鏡 (含炎熱太陽熱浪 / 涼爽微風落葉特效) -->
+        <!-- ========================================================= -->
+        <section id="step-3" class="step-view">
+            <div class="bg-slate-900 text-white rounded-[2rem] border border-slate-700 shadow-2xl p-6 sm:p-9">
+                <div class="mb-5">
+                    <div class="inline-flex items-center gap-1.5 bg-teal-500/20 text-teal-300 border border-teal-500/30 text-xs font-bold px-3 py-1 rounded-full mb-2">
+                        <i class="fa-solid fa-vr-cardboard"></i>
+                        <span>AR 實境測溫鏡對比</span>
+                    </div>
+                    <h2 class="text-xl sm:text-3xl font-bold">透視地表：為什麼林蔭步道這麼涼爽？</h2>
+                    <p class="text-slate-400 text-xs sm:text-sm mt-1">左右拖動滑桿，對比你剛剛在「B 點柏油道路」與「C 點林間步道」測得的溫度與能量機制！</p>
+                </div>
+
+                <!-- 互動對比視窗 -->
+                <div class="relative w-full h-72 sm:h-80 rounded-2xl overflow-hidden select-none border border-slate-600 shadow-inner" id="ar-container">
+                    <!-- 底層：林間步道 (樹葉飄逸 + 微風吹拂特效) -->
+                    <div id="ar-underlay" style="clip-path: inset(0 0 0 50%);" class="absolute inset-0 bg-gradient-to-b from-emerald-900 via-emerald-800 to-stone-800 flex items-center justify-around p-4 sm:p-6 overflow-hidden">
+                        <!-- 微風線條特效 -->
+                        <div class="wind-flow absolute top-14 right-6 w-28 h-0.5 bg-gradient-to-l from-transparent via-teal-200/70 to-transparent rounded-full pointer-events-none"></div>
+                        <div class="wind-flow absolute top-32 right-12 w-36 h-0.5 bg-gradient-to-l from-transparent via-emerald-200/60 to-transparent rounded-full pointer-events-none" style="animation-delay: 1.4s;"></div>
+                        <div class="wind-flow absolute bottom-20 right-4 w-24 h-0.5 bg-gradient-to-l from-transparent via-sky-200/60 to-transparent rounded-full pointer-events-none" style="animation-delay: 2.3s;"></div>
+                        <!-- 飄逸樹葉特效 -->
+                        <i class="fa-solid fa-leaf leaf-drift absolute top-4 right-16 text-emerald-300 text-lg pointer-events-none"></i>
+                        <i class="fa-solid fa-leaf leaf-drift absolute top-10 right-36 text-lime-300 text-sm pointer-events-none" style="animation-delay: 1.8s;"></i>
+                        <i class="fa-solid fa-leaf leaf-drift absolute top-0 right-24 text-teal-300 text-base pointer-events-none" style="animation-delay: 3.4s;"></i>
+
+                        <div class="text-center max-w-xs ml-auto mr-2 sm:mr-10 relative z-10">
+                            <span class="inline-block bg-emerald-500/20 border border-emerald-400 text-emerald-300 text-xs font-bold px-2.5 py-1 rounded-md mb-2">
+                                <i class="fa-solid fa-leaf mr-1"></i>C 點：林間步道 (<span id="ar-temp-c">待實測</span>)
+                            </span>
+                            <h3 class="text-base sm:text-xl font-bold text-white mb-2">雙重降溫機制運作中</h3>
+                            <ul class="text-xs sm:text-sm text-emerald-100 space-y-1.5 text-left bg-slate-900/70 p-3 rounded-xl backdrop-blur-sm">
+                                <li><i class="fa-solid fa-umbrella text-emerald-400 mr-1.5"></i><strong>樹冠遮蔽：</strong>阻擋大部分太陽短波輻射直射地表。</li>
+                                <li><i class="fa-solid fa-droplet text-sky-400 mr-1.5"></i><strong>蒸散作用：</strong>植物氣孔蒸發水分帶走大量「潛熱」，緩和升溫。</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- 上層：柏油道路 (烈日太陽 + 熱浪上升特效) -->
+                    <div id="ar-overlay" style="clip-path: inset(0 50% 0 0);" class="absolute inset-0 bg-gradient-to-b from-amber-700 via-red-900 to-zinc-900 flex items-center justify-around p-4 sm:p-6 overflow-hidden">
+                        <!-- 烈日太陽動畫 -->
+                        <div class="absolute top-4 left-6 pointer-events-none flex items-center justify-center w-16 h-16">
+                            <div class="sun-glow absolute inset-0 rounded-full bg-amber-400/50 blur-lg"></div>
+                            <div class="sun-rays absolute inset-0 border-2 border-dashed border-yellow-300/80 rounded-full"></div>
+                            <i class="fa-solid fa-sun text-yellow-300 text-3xl drop-shadow-[0_0_10px_rgba(253,224,71,0.9)]"></i>
+                        </div>
+                        <!-- 熱浪上升線條 -->
+                        <div class="heat-wave absolute bottom-8 left-12 w-10 h-16 border-r-2 border-amber-300/40 rounded-full pointer-events-none"></div>
+                        <div class="heat-wave absolute bottom-4 left-28 w-12 h-20 border-r-2 border-orange-400/40 rounded-full pointer-events-none" style="animation-delay: 0.9s;"></div>
+                        <div class="heat-wave absolute bottom-10 left-44 w-10 h-14 border-r-2 border-red-300/40 rounded-full pointer-events-none" style="animation-delay: 1.7s;"></div>
+
+                        <div class="text-center max-w-xs mr-auto ml-2 sm:ml-10 relative z-10">
+                            <span class="inline-block bg-red-500/30 border border-red-400 text-red-200 text-xs font-bold px-2.5 py-1 rounded-md mb-2">
+                                <i class="fa-solid fa-fire mr-1"></i>B 點：柏油道路 (<span id="ar-temp-b">待實測</span>)
+                            </span>
+                            <h3 class="text-base sm:text-xl font-bold text-white mb-2">熱累積與長波輻射</h3>
+                            <ul class="text-xs sm:text-sm text-amber-100 space-y-1.5 text-left bg-slate-900/70 p-3 rounded-xl backdrop-blur-sm">
+                                <li><i class="fa-solid fa-sun text-amber-400 mr-1.5"></i><strong>低反照率：</strong>深色瀝青吸收超過 85% 太陽輻射並轉為熱能。</li>
+                                <li><i class="fa-solid fa-ban text-red-400 mr-1.5"></i><strong>缺乏蒸散：</strong>不透水層無水分蒸發，熱量持續蓄熱至傍晚。</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- 分隔線指示器 -->
+                    <div id="ar-divider" style="left: 50%;" class="absolute top-0 bottom-0 w-1 bg-white shadow-[0_0_15px_rgba(255,255,255,0.8)] pointer-events-none flex items-center justify-center z-20">
+                        <div class="w-9 h-9 rounded-full bg-white text-slate-900 shadow-lg flex items-center justify-center font-bold text-xs">
+                            <i class="fa-solid fa-left-right"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 控制滑桿 -->
+                <div class="mt-4 flex items-center gap-3 bg-slate-800 p-3 rounded-xl border border-slate-700">
+                    <span class="text-xs font-bold text-red-400 whitespace-nowrap">柏油熱感區</span>
+                    <input type="range" id="ar-slider" min="5" max="95" value="50" oninput="updateArSlider(this.value)" class="w-full h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-emerald-400">
+                    <span class="text-xs font-bold text-emerald-400 whitespace-nowrap">林蔭冷卻區</span>
+                </div>
+
+                <!-- 底部返回與前進列 -->
+                <div class="mt-6 pt-5 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3">
+                    <button onclick="prevStep()" class="w-full sm:w-auto btn-lift text-slate-300 hover:text-white font-bold text-sm px-5 py-3 rounded-xl border border-slate-600 hover:bg-slate-800 transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-arrow-left"></i>
+                        <span>返回校園踩點地圖</span>
+                    </button>
+                    <button onclick="goToStep(4)" class="w-full sm:w-auto btn-lift bg-forest-500 hover:bg-forest-400 text-slate-950 font-extrabold text-sm sm:text-base px-7 py-3.5 rounded-xl shadow-lg transition flex items-center justify-center gap-2">
+                        <span>看懂原理了！開始降溫互動遊戲</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 階段 4：校園降溫大作戰 (互動策略小遊戲) -->
+        <!-- ========================================================= -->
+        <section id="step-4" class="step-view">
+            <div class="bg-white/95 backdrop-blur-sm rounded-[2rem] border border-white premium-card p-6 sm:p-9">
+                <!-- 頂部遊戲狀態列 -->
+                <div class="flex flex-wrap items-center justify-between gap-3 pb-5 mb-6 border-b border-slate-100">
+                    <div>
+                        <span class="inline-flex items-center gap-1.5 bg-indigo-100 text-indigo-700 text-xs font-extrabold px-3 py-1 rounded-full">
+                            <i class="fa-solid fa-gamepad"></i>互動策略小遊戲
+                        </span>
+                        <h2 class="text-xl sm:text-2xl font-black text-slate-900 mt-1.5 tracking-tight">校園降溫大作戰！</h2>
+                        <p class="text-xs sm:text-sm text-slate-500 mt-0.5">點擊下方工具，再點校園空地佈置，讓熱呼呼的 50°C 廣場降溫到 <strong class="text-emerald-600">32°C 以下</strong>！</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <div class="bg-rose-50 px-3.5 py-2 rounded-xl border border-rose-200 text-xs font-bold text-rose-700 shadow-sm">
+                            <i class="fa-solid fa-temperature-high mr-1"></i>校園均溫：<span id="game-temp-text" class="text-base font-black text-rose-600">50.0</span>°C
+                        </div>
+                        <div class="bg-amber-50 px-3.5 py-2 rounded-xl border border-amber-200 text-xs font-bold text-amber-800 shadow-sm">
+                            <i class="fa-solid fa-coins mr-1 text-amber-500"></i>預算：<span id="game-budget-text" class="text-base font-black text-amber-600">100</span>
+                        </div>
+                        <div class="bg-slate-100 px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-700">
+                            <i class="fa-solid fa-clock mr-1 text-slate-500"></i><span id="game-time-text" class="font-black">45</span>s
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 遊戲主體區 -->
+                <div id="game-board-wrap" class="space-y-5">
+                    <!-- 即時溫度條 -->
+                    <div class="space-y-1.5">
+                        <div class="flex justify-between text-[11px] font-bold">
+                            <span class="text-emerald-600"><i class="fa-solid fa-snowflake mr-1"></i>目標：32°C 涼爽舒適</span>
+                            <span class="text-rose-500">目前：<span id="game-bar-label">50.0°C (酷熱)</span></span>
+                        </div>
+                        <div class="w-full bg-slate-200 h-3 rounded-full overflow-hidden shadow-inner relative">
+                            <!-- 目標線 -->
+                            <div class="absolute top-0 bottom-0 w-0.5 bg-emerald-700 z-10" style="left: 40%;"></div>
+                            <div id="game-temp-bar" class="h-3 rounded-full transition-all duration-500 bg-gradient-to-r from-emerald-400 via-amber-400 to-rose-600" style="width: 100%;"></div>
+                        </div>
+                    </div>
+
+                    <!-- 3x3 校園改造網格 -->
+                    <div id="game-grid-bg" class="p-4 sm:p-5 rounded-3xl border-2 border-orange-200 bg-gradient-to-br from-orange-100/90 via-amber-50 to-rose-100/70 transition-colors duration-700 shadow-inner">
+                        <div id="game-grid" class="grid grid-cols-3 gap-3 sm:gap-4 max-w-md mx-auto">
+                            <!-- 由 JS 動態生成 9 格空地 -->
+                        </div>
+                    </div>
+
+                    <!-- 降溫工具選擇列 -->
+                    <div>
+                        <div class="text-xs font-extrabold text-slate-600 mb-2 flex items-center justify-between">
+                            <span><i class="fa-solid fa-toolbox mr-1.5 text-forest-600"></i>選擇降溫設施（點選後點擊上方空地）：</span>
+                            <button onclick="restartCoolingGame()" class="text-slate-500 hover:text-slate-800 underline text-[11px]">重新開始</button>
+                        </div>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                            <button onclick="selectGameTool('tree')" id="tool-tree" class="p-3 rounded-2xl border-2 border-forest-600 bg-forest-50 text-left transition shadow-sm">
+                                <div class="flex items-center justify-between mb-1">
+                                    <span class="text-xl">🌳</span>
+                                    <span class="text-[11px] font-black bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">25 元</span>
+                                </div>
+                                <div class="text-xs font-black text-slate-900">喬木樹蔭</div>
+                                <div class="text-[11px] font-bold text-emerald-600">-4.5°C 遮蔭+蒸散</div>
+                            </button>
+                            <button onclick="selectGameTool('water')" id="tool-water" class="p-3 rounded-2xl border-2 border-slate-200 bg-white hover:border-sky-300 text-left transition shadow-sm">
+                                <div class="flex items-center justify-between mb-1">
+                                    <span class="text-xl">⛲</span>
+                                    <span class="text-[11px] font-black bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">20 元</span>
+                                </div>
+                                <div class="text-xs font-black text-slate-900">生態噴水池</div>
+                                <div class="text-[11px] font-bold text-sky-600">-3.5°C 蒸發冷卻</div>
+                            </button>
+                            <button onclick="selectGameTool('brick')" id="tool-brick" class="p-3 rounded-2xl border-2 border-slate-200 bg-white hover:border-teal-300 text-left transition shadow-sm">
+                                <div class="flex items-center justify-between mb-1">
+                                    <span class="text-xl">🧱</span>
+                                    <span class="text-[11px] font-black bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">15 元</span>
+                                </div>
+                                <div class="text-xs font-black text-slate-900">透水磚鋪面</div>
+                                <div class="text-[11px] font-bold text-teal-600">-3.0°C 散熱透水</div>
+                            </button>
+                            <button onclick="selectGameTool('grass')" id="tool-grass" class="p-3 rounded-2xl border-2 border-slate-200 bg-white hover:border-emerald-300 text-left transition shadow-sm">
+                                <div class="flex items-center justify-between mb-1">
+                                    <span class="text-xl">🌿</span>
+                                    <span class="text-[11px] font-black bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">10 元</span>
+                                </div>
+                                <div class="text-xs font-black text-slate-900">陽光草坪</div>
+                                <div class="text-[11px] font-bold text-emerald-600">-2.5°C 降低反照</div>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 遊戲結算畫面 -->
+                <div id="game-complete" class="hidden text-center py-8 space-y-4">
+                    <div id="game-result-icon" class="w-24 h-24 mx-auto rounded-3xl bg-gradient-to-br from-emerald-100 to-teal-100 border border-emerald-200 text-emerald-600 flex items-center justify-center text-4xl shadow-lg">
+                        <i class="fa-solid fa-trophy"></i>
+                    </div>
+                    <h3 id="game-result-title" class="text-3xl font-black text-slate-900 tracking-tight">降溫任務成功！</h3>
+                    <p class="text-slate-600 text-sm sm:text-base">
+                        你將校園均溫降至 <strong id="game-final-temp" class="text-emerald-600 text-xl font-black">31.5°C</strong>，獲得 <strong id="game-final-score" class="text-forest-600 text-2xl font-black">100</strong> / 100 分！
+                    </p>
+                    <p id="game-final-badge" class="inline-block bg-gradient-to-r from-forest-50 to-emerald-50 border border-forest-200 text-forest-800 text-xs sm:text-sm font-extrabold px-5 py-2.5 rounded-full shadow-sm">
+                        稱號：校園降溫首席建築師 🌳
+                    </p>
+
+                    <!-- 校園微氣候探險家證書 / 獎狀區塊 -->
+                    <div class="mt-6 max-w-xl mx-auto text-left">
+                        <div id="certificate-card" class="relative bg-[#fffdf7] border-8 border-double border-amber-500/80 rounded-3xl p-6 sm:p-8 shadow-xl overflow-hidden">
+                            <!-- 角落裝飾 -->
+                            <div class="absolute top-3 left-3 text-amber-400/60 text-xl"><i class="fa-solid fa-leaf"></i></div>
+                            <div class="absolute top-3 right-3 text-amber-400/60 text-xl"><i class="fa-solid fa-leaf fa-flip-horizontal"></i></div>
+                            <div class="absolute bottom-3 left-3 text-forest-500/40 text-xl"><i class="fa-solid fa-seedling"></i></div>
+                            <div class="absolute bottom-3 right-3 text-forest-500/40 text-xl"><i class="fa-solid fa-seedling"></i></div>
+
+                            <div class="text-center space-y-3 relative z-10">
+                                <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-md mb-1">
+                                    <i class="fa-solid fa-medal text-xl"></i>
+                                </div>
+                                <p class="text-[11px] font-bold tracking-[0.25em] text-amber-700 uppercase">TKU Microclimate Explorer</p>
+                                <h4 class="text-xl sm:text-2xl font-black text-forest-900 tracking-wide">校園微氣候探險家證書</h4>
+                                <p class="text-xs sm:text-sm text-slate-600 pt-1">茲證明 探險家</p>
+
+                                <!-- 可輸入姓名欄位 -->
+                                <div class="max-w-xs mx-auto">
+                                    <input type="text" id="cert-name-input" oninput="syncCertName(this.value)" placeholder="請輸入你的名字" maxlength="20" class="w-full text-center text-xl sm:text-2xl font-black text-slate-900 bg-amber-50/70 border-b-2 border-amber-500 rounded-t-lg px-3 py-1.5 focus:outline-none focus:bg-amber-100/70 transition">
+                                </div>
+
+                                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed pt-1">
+                                    已完成淡江大學「走在綠蔭下——校園微氣候踩點探索」實測與降溫大作戰，獲頒 <strong id="cert-score-text" class="text-forest-700">100</strong> 分之優異成績！
+                                </p>
+
+                                <div class="pt-4 mt-4 border-t border-amber-200/80 flex items-center justify-between text-[11px] text-slate-500 font-semibold">
+                                    <span>頒發日期：<span id="cert-date-text"></span></span>
+                                    <span class="text-amber-700 font-extrabold"><i class="fa-solid fa-stamp mr-1"></i>校園微氣候調查隊 認證</span>
+                        <div class="mt-3 flex flex-wrap justify-center gap-2.5">
+                            <button onclick="downloadCertificateImage()" class="btn-lift text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 px-5 py-2.5 rounded-xl shadow-md transition flex items-center gap-2">
+                                <i class="fa-solid fa-download"></i>
+                                <span>下載證書圖檔 (PNG)</span>
+                            </button>
+                            <button onclick="printCertificate()" class="btn-lift text-xs sm:text-sm font-bold text-amber-800 bg-amber-100 hover:bg-amber-200 border border-amber-300 px-5 py-2.5 rounded-xl transition flex items-center gap-2">
+                                <i class="fa-solid fa-print"></i>
+                                <span>列印證書</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="pt-3 flex flex-wrap justify-center gap-3">
+                        <button onclick="restartCoolingGame()" class="btn-lift text-slate-600 hover:text-slate-900 font-bold text-sm px-6 py-3.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 transition">
+                            <i class="fa-solid fa-rotate-right mr-1"></i>再玩一次
+                        </button>
+                        <button onclick="goToStep(5)" class="btn-lift bg-gradient-to-r from-forest-600 to-teal-600 hover:from-forest-700 hover:to-teal-700 text-white font-bold text-sm sm:text-base px-8 py-3.5 rounded-xl shadow-lg shadow-forest-600/20 flex items-center gap-2">
+                            <span>領取探索報告與填寫後測</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 底部返回與前進列 -->
+                <div class="mt-7 pt-5 border-t border-slate-200/80 flex flex-col sm:flex-row items-center justify-between gap-3">
+                    <button onclick="prevStep()" class="w-full sm:w-auto btn-lift text-slate-600 hover:text-slate-900 font-bold text-sm px-6 py-3.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-arrow-left"></i>
+                        <span>返回 AR 熱感透視鏡</span>
+                    </button>
+                    <button onclick="goToStep(5)" class="w-full sm:w-auto btn-lift bg-gradient-to-r from-forest-600 to-teal-600 hover:from-forest-700 hover:to-teal-700 text-white font-bold text-sm px-7 py-3.5 rounded-xl shadow-md flex items-center justify-center gap-2">
+                        <span>前往最終報告與後測問卷</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 階段 5：實測數據總結報告與後測問卷 -->
+        <!-- ========================================================= -->
+        <section id="step-5" class="step-view">
+            <div class="bg-white/95 backdrop-blur-sm rounded-[2rem] border border-white premium-card overflow-hidden">
+                <div class="bg-gradient-to-br from-forest-900 via-forest-800 to-teal-800 text-white p-7 sm:p-10 flex flex-col sm:flex-row sm:items-center justify-between gap-5 relative overflow-hidden">
+                    <div class="absolute -top-16 -right-16 w-60 h-60 bg-emerald-400/20 rounded-full blur-3xl pointer-events-none"></div>
+                    <div class="relative z-10">
+                        <span class="inline-flex items-center gap-1.5 bg-white/15 backdrop-blur-sm border border-white/20 px-3.5 py-1 rounded-full text-xs font-bold mb-3">
+                            <i class="fa-solid fa-award text-amber-300"></i>
+                            <span>探索任務即將完成</span>
+                        </span>
+                        <h2 class="text-2xl sm:text-4xl font-black tracking-tight">你的校園微氣候調查報告</h2>
+                        <p class="text-forest-100/90 text-xs sm:text-sm mt-1.5">以下彙整了你的實測平均溫度與闖關成績，記得完成最後的後測問卷喔！</p>
+                    </div>
+                    <button onclick="copySummaryReport()" class="relative z-10 shrink-0 btn-lift bg-white text-forest-900 hover:bg-forest-50 font-extrabold text-xs sm:text-sm px-5 py-3 rounded-xl shadow-xl flex items-center justify-center gap-2">
+                        <i class="fa-regular fa-copy"></i>
+                        <span>複製報告數據</span>
+                    </button>
+                </div>
+
+                <div class="p-6 sm:p-9 space-y-6">
+                    <!-- 數據總覽表格 -->
+                    <div class="overflow-x-auto rounded-2xl border border-slate-200/90 shadow-sm">
+                        <table class="w-full text-left text-xs sm:text-sm">
+                            <thead class="bg-slate-50/90 text-slate-600 border-b border-slate-200">
+                                <tr>
+                                    <th class="px-5 py-3.5 font-extrabold">樣點名稱</th>
+                                    <th class="px-5 py-3.5 font-extrabold">地表材質</th>
+                                    <th class="px-5 py-3.5 font-extrabold text-center">正午均溫</th>
+                                    <th class="px-5 py-3.5 font-extrabold text-center">傍晚均溫</th>
+                                    <th class="px-5 py-3.5 font-extrabold text-center">降溫幅度</th>
+                                </tr>
+                            </thead>
+                            <tbody id="summary-table-body" class="divide-y divide-slate-100 bg-white">
+                                <!-- 由 JS 動態填入 -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- 科學發現亮點 -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="bg-gradient-to-br from-emerald-50 to-teal-50/60 border border-emerald-200/80 rounded-2xl p-5 shadow-sm">
+                            <span class="text-xs font-extrabold text-emerald-700"><i class="fa-solid fa-leaf mr-1"></i>樹蔭降溫效益 (B 點 vs C 點)</span>
+                            <div id="summary-cooling-effect" class="text-2xl font-black text-emerald-900 mt-1.5">尚待實測比較</div>
+                            <p class="text-xs text-slate-600 mt-1.5">林間步道透過「樹冠遮蔽」與「蒸散作用」，能顯著降低地表熱負荷。</p>
+                        </div>
+                        <div class="bg-gradient-to-br from-indigo-50 to-purple-50/60 border border-indigo-200/80 rounded-2xl p-5 shadow-sm">
+                            <span class="text-xs font-extrabold text-indigo-700"><i class="fa-solid fa-star mr-1"></i>5 關挑戰得分</span>
+                            <div class="text-2xl font-black text-indigo-900 mt-1.5"><span id="summary-quiz-score">0</span> / 100 分</div>
+                            <p class="text-xs text-slate-600 mt-1.5">你已掌握反照率、蒸散作用、熱島效應與海綿城市降溫策略！</p>
+                        </div>
+                    </div>
+
+                    <!-- 校園微氣候探險家證書 / 獎狀 (階段 5 同步顯示) -->
+                    <div class="bg-[#fffdf7] border-8 border-double border-amber-500/80 rounded-3xl p-6 sm:p-8 shadow-lg relative overflow-hidden">
+                        <div class="absolute top-3 left-3 text-amber-400/60 text-xl"><i class="fa-solid fa-leaf"></i></div>
+                        <div class="absolute top-3 right-3 text-amber-400/60 text-xl"><i class="fa-solid fa-leaf fa-flip-horizontal"></i></div>
+                        <div class="text-center space-y-3 relative z-10">
+                            <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-md">
+                                <i class="fa-solid fa-medal text-xl"></i>
+                            </div>
+                            <p class="text-[11px] font-bold tracking-[0.25em] text-amber-700 uppercase">TKU Microclimate Explorer</p>
+                            <h3 class="text-xl sm:text-2xl font-black text-forest-900 tracking-wide">校園微氣候探險家證書</h3>
+                            <p class="text-xs sm:text-sm text-slate-600">茲證明 探險家</p>
+                            <div class="max-w-xs mx-auto">
+                                <input type="text" id="summary-cert-name-input" oninput="syncCertName(this.value)" placeholder="請輸入你的名字" maxlength="20" class="w-full text-center text-xl sm:text-2xl font-black text-slate-900 bg-amber-50/70 border-b-2 border-amber-500 rounded-t-lg px-3 py-1.5 focus:outline-none focus:bg-amber-100/70 transition">
+                            </div>
+                            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                                已完成淡江大學「走在綠蔭下——校園微氣候踩點探索」實測與降溫大作戰，獲頒 <strong id="summary-cert-score-text" class="text-forest-700">0</strong> 分！
+                            </p>
+                            <div class="pt-2 flex flex-wrap justify-center gap-2.5">
+                                <button onclick="downloadCertificateImage()" class="btn-lift text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 px-5 py-2.5 rounded-xl shadow-md transition inline-flex items-center gap-2">
+                                    <i class="fa-solid fa-download"></i>
+                                    <span>下載證書圖檔 (PNG)</span>
+                                </button>
+                                <button onclick="printCertificate()" class="btn-lift text-xs sm:text-sm font-bold text-amber-800 bg-amber-100 hover:bg-amber-200 border border-amber-300 px-5 py-2.5 rounded-xl transition inline-flex items-center gap-2">
+                                    <i class="fa-solid fa-print"></i>
+                                    <span>列印證書</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 後測問卷卡片 -->
+                    <div class="bg-gradient-to-r from-amber-50 via-orange-50/60 to-amber-50 border border-amber-300/90 rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm">
+                        <div class="space-y-1">
+                            <span class="inline-flex items-center gap-1.5 text-xs font-bold text-amber-800 bg-amber-200/80 px-3 py-1 rounded-full">
+                                <i class="fa-solid fa-flag-checkered text-amber-600"></i>最後一步 · 學習回饋
+                            </span>
+                            <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 pt-1">填寫 Google 表單後測問卷</h3>
+                            <p class="text-xs sm:text-sm text-slate-600">比較實地踩點前後的想法變化，幫助我們優化校園環境教育體驗！</p>
+                        </div>
+                        <a href="https://forms.gle/z8JKrzzqAGn612HF8" target="_blank" rel="noopener noreferrer" class="shrink-0 btn-lift bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-bold text-sm px-6 py-3.5 rounded-xl shadow-lg shadow-amber-500/25 flex items-center space-x-2">
+                            <span>開啟後測表單</span>
+                            <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                        </a>
+                    </div>
+
+                    <!-- 底部導覽 -->
+                    <div class="pt-4 border-t border-slate-200/80 flex flex-col sm:flex-row items-center justify-between gap-3">
+                        <button onclick="prevStep()" class="w-full sm:w-auto btn-lift text-slate-600 hover:text-slate-900 font-bold text-sm px-6 py-3.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-arrow-left"></i>
+                            <span>返回知識大冒險</span>
+                        </button>
+                        <button onclick="goToStep(1)" class="w-full sm:w-auto btn-lift bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm px-7 py-3.5 rounded-xl shadow-md transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-house"></i>
+                            <span>回到任務首頁</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 頁尾版權 -->
+    <footer class="text-center text-xs text-slate-500 py-5 border-t border-slate-200/60 bg-white/60 backdrop-blur-sm">
+        走在綠蔭下——淡江大學校園微氣候踩點探索互動教材
+    </footer>
+
+    <!-- ========================================================= -->
+    <!-- 核心 JavaScript 互動邏輯 -->
+    <!-- ========================================================= -->
+    <script>
+        // ---------- 狀態與樣點設定 ----------
+        let currentStep = 1;
+        let currentSpot = 'A';
+        let currentTime = 'noon'; // 'noon' | 'evening'
+
+        const stepTitles = {
+            1: '走在綠蔭下 · 任務起點',
+            2: '校園實地踩點地圖',
+            3: 'AR 實境熱感透視鏡',
+            4: '微氣候知識大冒險',
+            5: '調查報告與後測問卷'
+        };
+
+        const spotsMeta = {
+            A: {
+                name: '蛋捲廣場',
+                short: '蛋捲廣場',
+                surface: '淺灰色水泥硬鋪面',
+                hint: '踩點指引：請站在蛋捲廣場無遮蔭的硬鋪面中央',
+                desc: '蛋捲廣場缺乏喬木遮擋太陽短波輻射，且不透水硬鋪面缺乏水分蒸散冷卻，白天吸收熱量後迅速升溫。'
+            },
+            B: {
+                name: '蛋捲廣場旁陽光草坪',
+                short: '蛋捲廣場旁陽光草坪',
+                surface: '自然植生草皮',
+                hint: '踩點指引：請站在蛋捲廣場旁無遮蔭的陽光草坪區域',
+                desc: '雖然沒有樹蔭遮蔽，但草皮與土壤具有透水性，能透過水分蒸散調節溫度，升溫幅度明顯低於硬鋪面廣場。'
+            },
+            C: {
+                name: '林間遮蔭步道',
+                short: '林間步道',
+                surface: '透水紅磚與泥土',
+                hint: '踩點指引：請走入樹冠茂密的步道正下方，測量地表陰影處',
+                desc: '茂密的樹冠直接阻擋了大部分太陽短波輻射，加上葉片氣孔的「蒸散作用」帶走大量潛熱，是校園天然冷氣房。'
+            },
+            D: {
+                name: '陽光大草坪',
+                short: '陽光草坪',
+                surface: '自然植生草皮',
+                hint: '踩點指引：請站在陽光直射且無高大樹木遮蔽的草坪區域',
+                desc: '雖然沒有樹蔭遮蔽，但草皮與土壤具有透水性，能透過水分蒸散調節溫度，升溫幅度明顯低於水泥與柏油地面。'
+            }
+        };
+
+        // 預設空測量數據
+        let measurements = {
+            A: { noon: ['', '', ''], evening: ['', '', ''] },
+            B: { noon: ['', '', ''], evening: ['', '', ''] },
+            C: { noon: ['', '', ''], evening: ['', '', ''] },
+            D: { noon: ['', '', ''], evening: ['', '', ''] }
+        };
+
+        // 5 關問答題庫
+        const quizQuestions = [
+            {
+                tag: '第 1 關 · 反照率觀念',
+                question: '在正午強烈的陽光直射下，下列哪一種校園鋪面的「反照率最低」，最容易吸收大量太陽輻射而變得燙手？',
+                options: ['深黑色柏油道路', '淺灰色水泥廣場', '林間泥土步道', '陽光綠地草坪'],
+                answer: 0,
+                explain: '深黑色柏油的反照率非常低（約 0.05～0.15），代表它吸收了超過 85% 的太陽能量並轉為熱能，因此表面溫度通常最高。'
+            },
+            {
+                tag: '第 2 關 · 植物降溫機制',
+                question: '走在 C 點林間步道覺得特別涼爽，除了「樹冠遮蔽」擋住陽光外，植物還會透過哪一種生理作用帶走周圍熱量？',
+                options: ['呼吸作用', '蒸散作用', '光合作用放熱', '物理導熱作用'],
+                answer: 1,
+                explain: '植物會透過葉片氣孔進行「蒸散作用」，水分由液態變為氣態時會吸收周圍的熱量（潛熱），產生顯著的蒸發冷卻效果。'
+            },
+            {
+                tag: '第 3 關 · 日夜溫差比較',
+                question: '到了傍晚太陽西下後，哪一種地表鋪面因為白天蓄熱較多且缺乏散熱水分，溫度下降的速度通常最慢？',
+                options: ['林間步道', '陽光草坪', '柏油道路', '水池表面'],
+                answer: 2,
+                explain: '柏油道路的熱容量與蓄熱能力高，且為不透水層缺乏水分蒸散，白天儲存的熱量會一直持續釋放長波輻射到傍晚甚至夜間。'
+            },
+            {
+                tag: '第 4 關 · 都市熱島效應',
+                question: '校園中大面積的水泥廣場與柏油路，就像是縮小版的「都市熱島」。下列哪一項做法最能有效緩解校園熱島效應？',
+                options: ['把所有草坪改成黑色柏油方便停車', '增加喬木綠蔭與透水性鋪面', '砍掉行道樹以減少落葉', '將屋頂全部漆成深灰色'],
+                answer: 1,
+                explain: '增加多層次植栽（樹蔭）能遮蔽陽光並促進蒸散，搭配透水鋪面則能留住雨水幫助地表降溫，是對抗熱島效應的關鍵策略。'
+            },
+            {
+                tag: '第 5 關 · 實測科學方法',
+                question: '在進行紅外線測溫槍踩點時，為什麼每個樣點都要「連續測量 3 次再取平均值」？',
+                options: ['因為測溫槍規定按三次才會開機', '可以減少單次測量角度或誤差的影響，讓數據更可靠', '純粹為了拖延踩點時間', '這樣溫度會自動變得更低'],
+                answer: 1,
+                explain: '重複測量並計算平均值是科學實驗的基本原則，能降低偶然誤差（例如一小片雲飄過或槍口角度偏移），提高調查數據的可信度！'
+            }
+        ];
+
+        let quizIndex = 0;
+        let quizScore = 0;
+        let quizAnswered = false;
+        let certExplorerName = '';
+
+        // ---------- 提示訊息 (Toast) ----------
+        let toastTimer;
+        function showToast(msg, iconClass = 'fa-solid fa-circle-check text-forest-400') {
+            const box = document.getElementById('toast-box');
+            document.getElementById('toast-msg').textContent = msg;
+            document.getElementById('toast-icon').className = iconClass;
+            box.classList.remove('hidden');
+            box.classList.add('flex');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                box.classList.add('hidden');
+                box.classList.remove('flex');
+            }, 2400);
+        }
+
+        // ---------- 步驟切換 ----------
+        function goToStep(step) {
+            if (step < 1 || step > 5) return;
+            const targetView = document.getElementById(`step-${step}`);
+            if (!targetView) {
+                showToast(`此預覽目前僅包含階段 4～5，尚未載入階段 ${step}`, 'fa-solid fa-circle-info text-amber-400');
+                return;
+            }
+            currentStep = step;
+
+            document.querySelectorAll('.step-view').forEach(el => el.classList.remove('active'));
+            targetView.classList.add('active');
+
+            document.getElementById('header-step-num').textContent = step;
+            document.getElementById('header-step-title').textContent = stepTitles[step];
+            document.getElementById('top-progress-bar').style.width = `${step * 20}%`;
+
+            const topBack = document.getElementById('btn-top-back');
+            if (step === 1) {
+                topBack.classList.add('invisible');
+            } else {
+                topBack.classList.remove('invisible');
+            }
+
+            if (step === 3) updateArTemperatures();
+            if (step === 4) initCoolingGame();
+            if (step === 5) renderSummaryReport();
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function prevStep() {
+            if (currentStep > 1) {
+                goToStep(currentStep - 1);
+            }
+        }
+
+        // ---------- 階段 2：輔助計算與畫面更新函式 ----------
+        function getAverage(arr) {
+            if (!Array.isArray(arr)) return null;
+            const nums = arr.map(v => parseFloat(v)).filter(v => !isNaN(v));
+            if (nums.length === 0) return null;
+            return nums.reduce((a, b) => a + b, 0) / nums.length;
+        }
+
+        function getBadgeColorClass(avg) {
+            if (avg === null) return 'bg-slate-500';
+            if (avg > 45) return 'bg-red-600';
+            if (avg >= 38) return 'bg-orange-500';
+            if (avg >= 32) return 'bg-amber-400';
+            return 'bg-emerald-600';
+        }
+
+        function updateSpotUI() {
+            const meta = spotsMeta[currentSpot];
+            if (!meta) return;
+
+            const codeEl = document.getElementById('detail-code');
+            const nameEl = document.getElementById('detail-name');
+            const hintEl = document.getElementById('detail-location-hint');
+            const surfaceEl = document.getElementById('detail-surface');
+            const descEl = document.getElementById('detail-desc');
+            const tempEl = document.getElementById('detail-temp');
+            const dropEl = document.getElementById('detail-drop');
+
+            if (codeEl) codeEl.textContent = `樣點 ${currentSpot}`;
+            if (nameEl) nameEl.textContent = meta.name;
+            if (hintEl) hintEl.innerHTML = `<i class="fa-solid fa-map-pin text-forest-600 mr-1"></i>${meta.hint}`;
+            if (surfaceEl) surfaceEl.textContent = meta.surface;
+            if (descEl) descEl.textContent = meta.desc;
+
+            const vals = measurements[currentSpot][currentTime] || ['', '', ''];
+            const m1 = document.getElementById('input-m1');
+            const m2 = document.getElementById('input-m2');
+            const m3 = document.getElementById('input-m3');
+            if (m1) m1.value = vals[0];
+            if (m2) m2.value = vals[1];
+            if (m3) m3.value = vals[2];
+
+            const avg = getAverage(vals);
+            if (tempEl) {
+                tempEl.textContent = avg !== null ? `${avg.toFixed(1)}°C` : '--.-°C';
+            }
+
+            const nAvg = getAverage(measurements[currentSpot].noon);
+            const eAvg = getAverage(measurements[currentSpot].evening);
+            if (dropEl) {
+                dropEl.textContent = (nAvg !== null && eAvg !== null) ? `${(nAvg - eAvg).toFixed(1)}°C` : '需完成兩時段';
+            }
+        }
+
+        // ---------- 階段 4：校園降溫大作戰 (互動遊戲邏輯) ----------
+        const gameTools = {
+            tree:  { name: '喬木樹蔭', icon: '🌳', cost: 25, drop: 4.5, bg: 'bg-emerald-100 border-emerald-400' },
+            water: { name: '生態噴水池', icon: '⛲', cost: 20, drop: 3.5, bg: 'bg-sky-100 border-sky-400' },
+            brick: { name: '透水磚鋪面', icon: '🧱', cost: 15, drop: 3.0, bg: 'bg-teal-100 border-teal-400' },
+            grass: { name: '陽光草坪', icon: '🌿', cost: 10, drop: 2.5, bg: 'bg-lime-100 border-lime-400' }
+        };
+
+        let gameSelectedTool = 'tree';
+        let gameBudget = 100;
+        let gameTemp = 50.0;
+        let gameTimeLeft = 45;
+        let gameTimer = null;
+        let gameEnded = false;
+        let gameGridState = Array(9).fill(null);
+
+        function initCoolingGame() {
+            // 如果尚未開始或已重置，就初始化
+            if (document.getElementById('game-grid').children.length === 0) {
+                restartCoolingGame();
+            }
+        }
+
+        function restartCoolingGame() {
+            clearInterval(gameTimer);
+            gameBudget = 100;
+            gameTemp = 50.0;
+            gameTimeLeft = 45;
+            gameEnded = false;
+            gameGridState = Array(9).fill(null);
+
+            document.getElementById('game-board-wrap').classList.remove('hidden');
+            document.getElementById('game-complete').classList.add('hidden');
+
+            renderGameGrid();
+            selectGameTool('tree');
+            updateGameUI();
+
+            gameTimer = setInterval(() => {
+                if (gameEnded) return;
+                gameTimeLeft--;
+                document.getElementById('game-time-text').textContent = gameTimeLeft;
+                if (gameTimeLeft <= 0) {
+                    finishCoolingGame();
+                }
+            }, 1000);
+        }
+
+        function selectGameTool(toolKey) {
+            gameSelectedTool = toolKey;
+            Object.keys(gameTools).forEach(k => {
+                const btn = document.getElementById(`tool-${k}`);
+                if (!btn) return;
+                if (k === toolKey) {
+                    btn.className = 'p-3 rounded-2xl border-2 border-forest-600 bg-forest-50 text-left transition shadow-md scale-[1.02]';
+                } else {
+                    btn.className = 'p-3 rounded-2xl border-2 border-slate-200 bg-white hover:border-slate-300 text-left transition shadow-sm opacity-85 hover:opacity-100';
+                }
+            });
+        }
+
+        function renderGameGrid() {
+            const grid = document.getElementById('game-grid');
+            grid.innerHTML = '';
+            gameGridState.forEach((cell, idx) => {
+                const btn = document.createElement('button');
+                if (cell) {
+                    const tool = gameTools[cell];
+                    btn.className = `aspect-square rounded-2xl border-2 ${tool.bg} flex flex-col items-center justify-center shadow-sm transition transform scale-100 cursor-default`;
+                    btn.innerHTML = `<span class="text-3xl sm:text-4xl mb-1">${tool.icon}</span><span class="text-[10px] font-black text-slate-700">-${tool.drop}°C</span>`;
+                } else {
+                    btn.className = 'aspect-square rounded-2xl border-2 border-dashed border-orange-300 bg-white/75 hover:bg-white hover:border-forest-500 hover:scale-105 flex flex-col items-center justify-center text-slate-400 hover:text-forest-600 transition cursor-pointer shadow-sm';
+                    btn.innerHTML = '<i class="fa-solid fa-plus text-lg"></i><span class="text-[10px] font-bold mt-1">柏油空地</span>';
+                    btn.onclick = () => placeGameTool(idx);
+                }
+                grid.appendChild(btn);
+            });
+        }
+
+        function placeGameTool(idx) {
+            if (gameEnded || gameGridState[idx]) return;
+            const tool = gameTools[gameSelectedTool];
+            if (gameBudget < tool.cost) {
+                showToast(`預算不足！${tool.name} 需要 ${tool.cost} 元`, 'fa-solid fa-coins text-amber-400');
+                return;
+            }
+            gameGridState[idx] = gameSelectedTool;
+            gameBudget -= tool.cost;
+            gameTemp = Math.max(25.0, gameTemp - tool.drop);
+
+            renderGameGrid();
+            updateGameUI();
+            showToast(`已佈置${tool.name}！溫度下降 ${tool.drop}°C`);
+
+            // 檢查是否達成目標或預算用完
+            if (gameTemp <= 32.0 || gameBudget < 10 || gameGridState.every(Boolean)) {
+                setTimeout(finishCoolingGame, 500);
+            }
+        }
+
+        function updateGameUI() {
+            document.getElementById('game-temp-text').textContent = gameTemp.toFixed(1);
+            document.getElementById('game-budget-text').textContent = gameBudget;
+            document.getElementById('game-time-text').textContent = gameTimeLeft;
+
+            // 更新溫度條與標籤
+            const pct = Math.max(0, Math.min(100, ((gameTemp - 25) / 25) * 100));
+            document.getElementById('game-temp-bar').style.width = `${pct}%`;
+
+            const barLabel = document.getElementById('game-bar-label');
+            const gridBg = document.getElementById('game-grid-bg');
+            if (gameTemp <= 32.0) {
+                barLabel.textContent = `${gameTemp.toFixed(1)}°C (涼爽達標！)`;
+                barLabel.className = 'text-emerald-600 font-black';
+                gridBg.className = 'p-4 sm:p-5 rounded-3xl border-2 border-emerald-300 bg-gradient-to-br from-emerald-100 via-teal-50 to-sky-100/80 transition-colors duration-700 shadow-inner';
+            } else if (gameTemp <= 40.0) {
+                barLabel.textContent = `${gameTemp.toFixed(1)}°C (微暖降溫中)`;
+                barLabel.className = 'text-amber-600 font-bold';
+                gridBg.className = 'p-4 sm:p-5 rounded-3xl border-2 border-amber-200 bg-gradient-to-br from-amber-100/90 via-yellow-50 to-emerald-50 transition-colors duration-700 shadow-inner';
+            } else {
+                barLabel.textContent = `${gameTemp.toFixed(1)}°C (酷熱)`;
+                barLabel.className = 'text-rose-500 font-bold';
+                gridBg.className = 'p-4 sm:p-5 rounded-3xl border-2 border-orange-200 bg-gradient-to-br from-orange-100/90 via-amber-50 to-rose-100/70 transition-colors duration-700 shadow-inner';
+            }
+        }
+
+        function finishCoolingGame() {
+            if (gameEnded) return;
+            gameEnded = true;
+            clearInterval(gameTimer);
+
+            // 計算分數 (最高 100 分，帶入階段 5 報告)
+            const dropped = 50.0 - gameTemp;
+            quizScore = Math.min(100, Math.round((dropped / 18.0) * 100));
+
+            document.getElementById('game-board-wrap').classList.add('hidden');
+            document.getElementById('game-complete').classList.remove('hidden');
+            document.getElementById('game-final-temp').textContent = `${gameTemp.toFixed(1)}°C`;
+            document.getElementById('game-final-score').textContent = quizScore;
+
+            const titleEl = document.getElementById('game-result-title');
+            const badgeEl = document.getElementById('game-final-badge');
+            if (gameTemp <= 32.0) {
+                titleEl.textContent = '🎉 降溫任務大成功！';
+                badgeEl.textContent = '稱號：校園降溫首席建築師 🌳';
+            } else if (gameTemp <= 36.0) {
+                titleEl.textContent = '👏 降溫效果很不錯！';
+                badgeEl.textContent = '稱號：綠蔭規劃小達人 🍃';
+            } else {
+                titleEl.textContent = '💪 再試試增加樹蔭吧！';
+                badgeEl.textContent = '稱號：實習環境觀察員 🌱';
+            }
+
+            // 更新證書分數與日期
+            const certScore = document.getElementById('cert-score-text');
+            const certDate = document.getElementById('cert-date-text');
+            if (certScore) certScore.textContent = quizScore;
+            if (certDate) {
+                const now = new Date();
+                certDate.textContent = `${now.getFullYear()} / ${now.getMonth() + 1} / ${now.getDate()}`;
+            }
+        }
+
+        function syncCertName(val) {
+            certExplorerName = val;
+            try {
+                localStorage.setItem('tku_microclimate_cert_name', val);
+            } catch (e) {}
+            const c1 = document.getElementById('cert-name-input');
+            const c2 = document.getElementById('summary-cert-name-input');
+            if (c1 && c1.value !== val) c1.value = val;
+            if (c2 && c2.value !== val) c2.value = val;
+        }
+
+        function getCertNameValue() {
+            return (
+                document.getElementById('summary-cert-name-input')?.value ||
+                document.getElementById('cert-name-input')?.value ||
+                certExplorerName ||
+                ''
+            ).trim();
+        }
+
+        function downloadCertificateImage() {
+            const nameVal = getCertNameValue();
+            if (!nameVal) {
+                showToast('請先在證書上輸入你的名字喔！', 'fa-solid fa-pen text-amber-400');
+                (currentStep === 5
+                    ? document.getElementById('summary-cert-name-input')
+                    : document.getElementById('cert-name-input')
+                )?.focus();
+                return;
+            }
+
+            const now = new Date();
+            const dateStr = `${now.getFullYear()} / ${now.getMonth() + 1} / ${now.getDate()}`;
+
+            const canvas = document.createElement('canvas');
+            canvas.width = 1200;
+            canvas.height = 800;
+            const ctx = canvas.getContext('2d');
+
+            // 證書底色
+            ctx.fillStyle = '#fffdf7';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // 雙層金邊
+            ctx.strokeStyle = '#d97706';
+            ctx.lineWidth = 14;
+            ctx.strokeRect(36, 36, canvas.width - 72, canvas.height - 72);
+            ctx.strokeStyle = '#f59e0b';
+            ctx.lineWidth = 4;
+            ctx.strokeRect(58, 58, canvas.width - 116, canvas.height - 116);
+
+            // 頂部英文標語
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#b45309';
+            ctx.font = 'bold 26px "Inter", "Noto Sans TC", sans-serif';
+            ctx.fillText('TKU MICROCLIMATE EXPLORER', 600, 155);
+
+            // 主標題
+            ctx.fillStyle = '#14532d';
+            ctx.font = '900 58px "Noto Sans TC", sans-serif';
+            ctx.fillText('校園微氣候探險家證書', 600, 240);
+
+            // 副標
+            ctx.fillStyle = '#475569';
+            ctx.font = '500 28px "Noto Sans TC", sans-serif';
+            ctx.fillText('茲證明 探險家', 600, 325);
+
+            // 參加者名字
+            ctx.fillStyle = '#0f172a';
+            ctx.font = '900 64px "Noto Sans TC", sans-serif';
+            ctx.fillText(nameVal, 600, 420);
+
+            // 名字底線
+            ctx.strokeStyle = '#f59e0b';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(360, 445);
+            ctx.lineTo(840, 445);
+            ctx.stroke();
+
+            // 內文
+            ctx.fillStyle = '#334155';
+            ctx.font = '500 28px "Noto Sans TC", sans-serif';
+            ctx.fillText(`已完成淡江大學「走在綠蔭下——校園微氣候踩點探索」`, 600, 520);
+            ctx.fillText(`實測與降溫大作戰，獲頒 ${quizScore} 分之優異成績！`, 600, 565);
+
+            // 頁尾資訊
+            ctx.strokeStyle = '#fde68a';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(140, 640);
+            ctx.lineTo(1060, 640);
+            ctx.stroke();
+
+            ctx.textAlign = 'left';
+            ctx.fillStyle = '#64748b';
+            ctx.font = '600 24px "Noto Sans TC", sans-serif';
+            ctx.fillText(`頒發日期：${dateStr}`, 150, 695);
+
+            ctx.textAlign = 'right';
+            ctx.fillStyle = '#b45309';
+            ctx.font = 'bold 24px "Noto Sans TC", sans-serif';
+            ctx.fillText('校園微氣候調查隊 認證', 1050, 695);
+
+            // 觸發下載
+            try {
+                const link = document.createElement('a');
+                link.download = `校園微氣候探險家證書_${nameVal}.png`;
+                link.href = canvas.toDataURL('image/png');
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                showToast('證書圖檔已開始下載！');
+            } catch (e) {
+                showToast('下載失敗，請嘗試使用「列印證書」或截圖保存', 'fa-solid fa-triangle-exclamation text-amber-400');
+            }
+        }
+
+        function printCertificate() {
+            const nameVal = getCertNameValue();
+            if (!nameVal) {
+                showToast('請先在證書上輸入你的名字喔！', 'fa-solid fa-pen text-amber-400');
+                (currentStep === 5
+                    ? document.getElementById('summary-cert-name-input')
+                    : document.getElementById('cert-name-input')
+                )?.focus();
+                return;
+            }
+            window.print();
+        }
+
+        function handleTempInput() {
+            measurements[currentSpot][currentTime] = [
+                document.getElementById('input-m1').value,
+                document.getElementById('input-m2').value,
+                document.getElementById('input-m3').value
+            ];
+            saveData();
+            updateSpotUI();
+            updateMapPins();
+
+            const status = document.getElementById('save-status');
+            status.classList.remove('opacity-0');
+            clearTimeout(status._timer);
+            status._timer = setTimeout(() => status.classList.add('opacity-0'), 1400);
+        }
+
+        function switchTime(time) {
+            currentTime = time;
+            const btnNoon = document.getElementById('btn-noon');
+            const btnEvening = document.getElementById('btn-evening');
+            const overlay = document.getElementById('map-time-overlay');
+            const dayFx = document.getElementById('day-fx');
+            const eveningFx = document.getElementById('evening-fx');
+
+            if (time === 'noon') {
+                if (btnNoon) btnNoon.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-amber-600 shadow-sm transition';
+                if (btnEvening) btnEvening.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+                if (overlay) overlay.style.background = 'radial-gradient(circle at 85% 15%, rgba(254, 240, 138, 0.35), transparent 55%)';
+                if (dayFx) dayFx.style.opacity = '1';
+                if (eveningFx) eveningFx.style.opacity = '0';
+            } else {
+                if (btnNoon) btnNoon.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+                if (btnEvening) btnEvening.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-gradient-to-r from-orange-500 to-rose-500 text-white shadow-sm transition';
+                if (overlay) overlay.style.background = 'linear-gradient(135deg, rgba(194, 65, 12, 0.38), rgba(154, 52, 18, 0.25), rgba(30, 41, 59, 0.35))';
+                if (dayFx) dayFx.style.opacity = '0';
+                if (eveningFx) eveningFx.style.opacity = '1';
+            }
+            updateSpotUI();
+            updateMapPins();
+        }
+
+        function selectSpot(code) {
+            currentSpot = code;
+            ['A', 'B', 'C', 'D'].forEach(c => {
+                const tab = document.getElementById(`tab-spot-${c}`);
+                const pin = document.getElementById(`pin-${c}`);
+                if (tab) {
+                    tab.className = c === code
+                        ? 'p-2.5 rounded-xl border-2 border-forest-600 bg-forest-50 text-left transition'
+                        : 'p-2.5 rounded-xl border-2 border-slate-200 bg-white text-left transition';
+                }
+                if (pin) {
+                    if (c === code) pin.classList.add('active');
+                    else pin.classList.remove('active');
+                }
+            });
+            updateSpotUI();
+        }
+
+        function cycleNextSpot() {
+            const order = ['A', 'B', 'C', 'D'];
+            const nextIdx = (order.indexOf(currentSpot) + 1) % order.length;
+            selectSpot(order[nextIdx]);
+        }
+
+        function updateMapPins() {
+            let checked = 0;
+            ['A', 'B', 'C', 'D'].forEach(c => {
+                const avg = getAverage(measurements[c][currentTime]);
+                const badge = document.getElementById(`badge-${c}`);
+                const pinTemp = document.getElementById(`pin-temp-${c}`);
+                const icon = document.getElementById(`status-icon-${c}`);
+
+                if (badge) {
+                    badge.classList.remove('bg-slate-500', 'bg-red-600', 'bg-orange-500', 'bg-amber-400', 'bg-emerald-600');
+                    badge.classList.add(getBadgeColorClass(avg));
+                }
+
+                if (avg !== null) {
+                    if (pinTemp) pinTemp.textContent = `${avg.toFixed(1)}°C`;
+                    if (icon) icon.innerHTML = '<i class="fa-solid fa-circle-check text-emerald-500"></i>';
+                    checked++;
+                } else {
+                    if (pinTemp) pinTemp.textContent = '待踩點';
+                    if (icon) icon.innerHTML = '<i class="fa-regular fa-circle"></i>';
+                }
+            });
+            const checkedEl = document.getElementById('checked-count');
+            if (checkedEl) checkedEl.textContent = checked;
+        }
+
+        function fillDemoData() {
+            measurements = {
+                A: { noon: ['42.8', '43.5', '43.2'], evening: ['32.1', '31.8', '32.4'] },
+                B: { noon: ['49.2', '50.1', '49.6'], evening: ['37.5', '38.0', '37.2'] },
+                C: { noon: ['29.5', '30.2', '29.8'], evening: ['26.8', '26.5', '26.7'] },
+                D: { noon: ['34.6', '35.1', '34.8'], evening: ['27.9', '28.2', '28.0'] }
+            };
+            saveData();
+            updateSpotUI();
+            updateMapPins();
+            showToast('已帶入正午與傍晚範例實測數據！');
+        }
+
+        function resetAllMeasurements() {
+            measurements = {
+                A: { noon: ['', '', ''], evening: ['', '', ''] },
+                B: { noon: ['', '', ''], evening: ['', '', ''] },
+                C: { noon: ['', '', ''], evening: ['', '', ''] },
+                D: { noon: ['', '', ''], evening: ['', '', ''] }
+            };
+            saveData();
+            updateSpotUI();
+            updateMapPins();
+            showToast('已清空所有測量數據', 'fa-solid fa-rotate-left text-amber-400');
+        }
+
+        // ---------- AR 熱感透視鏡 ----------
+        function updateArSlider(val) {
+            document.getElementById('ar-overlay').style.clipPath = `inset(0 ${100 - val}% 0 0)`;
+            document.getElementById('ar-underlay').style.clipPath = `inset(0 0 0 ${val}%)`;
+            document.getElementById('ar-divider').style.left = `${val}%`;
+        }
+
+        function updateArTemperatures() {
+            const bNoon = getAverage(measurements.B.noon);
+            const cNoon = getAverage(measurements.C.noon);
+            document.getElementById('ar-temp-b').textContent = bNoon !== null ? `正午 ${bNoon.toFixed(1)}°C` : '待實測';
+            document.getElementById('ar-temp-c').textContent = cNoon !== null ? `正午 ${cNoon.toFixed(1)}°C` : '待實測';
+        }
+
+        // ---------- 階段 4：5 關知識大冒險 ----------
+        function renderQuizQuestion() {
+            const q = quizQuestions[quizIndex];
+            quizAnswered = false;
+            document.getElementById('quiz-progress-text').textContent = `${quizIndex + 1} / ${quizQuestions.length}`;
+            document.getElementById('quiz-score-text').textContent = quizScore;
+            document.getElementById('quiz-bar').style.width = `${((quizIndex + 1) / quizQuestions.length) * 100}%`;
+            document.getElementById('quiz-tag').textContent = q.tag;
+            document.getElementById('quiz-question').textContent = q.question;
+
+            const optsContainer = document.getElementById('quiz-options');
+            optsContainer.innerHTML = '';
+            q.options.forEach((optText, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'w-full text-left p-3.5 sm:p-4 rounded-xl border-2 border-slate-200 bg-white hover:border-indigo-400 hover:bg-indigo-50/40 font-semibold text-sm sm:text-base text-slate-800 transition flex items-center gap-3';
+                btn.innerHTML = `<span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-600 text-xs font-black flex items-center justify-center shrink-0">${String.fromCharCode(65 + idx)}</span><span>${optText}</span>`;
+                btn.onclick = () => handleQuizAnswer(idx, btn);
+                optsContainer.appendChild(btn);
+            });
+
+            document.getElementById('quiz-feedback').classList.add('hidden');
+            document.getElementById('btn-quiz-next').classList.add('hidden');
+        }
+
+        function handleQuizAnswer(selectedIdx, clickedBtn) {
+            if (quizAnswered) return;
+            quizAnswered = true;
+
+            const q = quizQuestions[quizIndex];
+            const buttons = document.getElementById('quiz-options').querySelectorAll('button');
+            const feedback = document.getElementById('quiz-feedback');
+            const feedbackTitle = document.getElementById('quiz-feedback-title');
+            const feedbackDesc = document.getElementById('quiz-feedback-desc');
+
+            buttons.forEach((btn, idx) => {
+                btn.disabled = true;
+                if (idx === q.answer) {
+                    btn.className = 'w-full text-left p-3.5 sm:p-4 rounded-xl border-2 border-emerald-500 bg-emerald-50 font-bold text-sm sm:text-base text-emerald-900 flex items-center gap-3';
+                } else if (idx === selectedIdx) {
+                    btn.className = 'w-full text-left p-3.5 sm:p-4 rounded-xl border-2 border-red-400 bg-red-50 font-semibold text-sm sm:text-base text-red-900 flex items-center gap-3';
+                }
+            });
+
+            if (selectedIdx === q.answer) {
+                quizScore += 20;
+                document.getElementById('quiz-score-text').textContent = quizScore;
+                feedback.className = 'mt-4 p-4 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-900 text-sm leading-relaxed';
+                feedbackTitle.innerHTML = '<i class="fa-solid fa-circle-check text-emerald-600 mr-1.5"></i>答對了！獲得 20 分';
+            } else {
+                feedback.className = 'mt-4 p-4 rounded-xl border border-red-200 bg-red-50 text-red-900 text-sm leading-relaxed';
+                feedbackTitle.innerHTML = '<i class="fa-solid fa-circle-xmark text-red-500 mr-1.5"></i>答錯囉，看看解析！';
+            }
+
+            feedbackDesc.textContent = q.explain;
+            feedback.classList.remove('hidden');
+
+            const nextBtn = document.getElementById('btn-quiz-next');
+            nextBtn.innerHTML = quizIndex < quizQuestions.length - 1
+                ? '<span>前往下一關</span><i class="fa-solid fa-arrow-right"></i>'
+                : '<span>查看挑戰成績</span><i class="fa-solid fa-flag-checkered"></i>';
+            nextBtn.classList.remove('hidden');
+        }
+
+        function nextQuizQuestion() {
+            if (quizIndex < quizQuestions.length - 1) {
+                quizIndex++;
+                renderQuizQuestion();
+            } else {
+                document.getElementById('quiz-card').classList.add('hidden');
+                document.getElementById('quiz-complete').classList.remove('hidden');
+                document.getElementById('quiz-final-score').textContent = quizScore;
+
+                const badge = document.getElementById('quiz-final-badge');
+                if (quizScore === 100) badge.textContent = '稱號：校園微氣候首席大師 🌳';
+                else if (quizScore >= 60) badge.textContent = '稱號：綠蔭探索小達人 🍃';
+                else badge.textContent = '稱號：實習環境觀察員 🌱';
+            }
+        }
+
+        function restartQuiz() {
+            quizIndex = 0;
+            quizScore = 0;
+            document.getElementById('quiz-card').classList.remove('hidden');
+            document.getElementById('quiz-complete').classList.add('hidden');
+            renderQuizQuestion();
+        }
+
+        // ---------- 階段 5：總結報告 ----------
+        function renderSummaryReport() {
+            const tbody = document.getElementById('summary-table-body');
+            tbody.innerHTML = '';
+
+            ['A', 'B', 'C', 'D'].forEach(c => {
+                const meta = spotsMeta[c];
+                const nAvg = getAverage(measurements[c].noon);
+                const eAvg = getAverage(measurements[c].evening);
+                const drop = (nAvg !== null && eAvg !== null) ? `${(nAvg - eAvg).toFixed(1)}°C` : '—';
+
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50';
+                tr.innerHTML = `
+                    <td class="px-4 py-3 font-bold text-slate-900">${c} · ${meta.short}</td>
+                    <td class="px-4 py-3 text-slate-600">${meta.surface}</td>
+                    <td class="px-4 py-3 text-center font-bold ${nAvg !== null ? 'text-amber-600' : 'text-slate-400'}">${nAvg !== null ? nAvg.toFixed(1) + '°C' : '未填寫'}</td>
+                    <td class="px-4 py-3 text-center font-bold ${eAvg !== null ? 'text-indigo-600' : 'text-slate-400'}">${eAvg !== null ? eAvg.toFixed(1) + '°C' : '未填寫'}</td>
+                    <td class="px-4 py-3 text-center font-bold text-emerald-700">${drop}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            const bNoon = getAverage(measurements.B.noon);
+            const cNoon = getAverage(measurements.C.noon);
+            const coolingEl = document.getElementById('summary-cooling-effect');
+            if (bNoon !== null && cNoon !== null) {
+                coolingEl.textContent = `林蔭比柏油低 ${(bNoon - cNoon).toFixed(1)}°C`;
+            } else {
+                coolingEl.textContent = '尚待實測比較';
+            }
+
+            document.getElementById('summary-quiz-score').textContent = quizScore;
+
+            const sScore = document.getElementById('summary-cert-score-text');
+            const sDate = document.getElementById('summary-cert-date-text');
+            if (sScore) sScore.textContent = quizScore;
+            if (sDate) {
+                const now = new Date();
+                sDate.textContent = `${now.getFullYear()} / ${now.getMonth() + 1} / ${now.getDate()}`;
+            }
+        }
+
+        function copySummaryReport() {
+            let text = '【走在綠蔭下——淡江校園微氣候踩點報告】\n';
+            ['A', 'B', 'C', 'D'].forEach(c => {
+                const nAvg = getAverage(measurements[c].noon);
+                const eAvg = getAverage(measurements[c].evening);
+                text += `${c}點(${spotsMeta[c].short}) - 正午：${nAvg !== null ? nAvg.toFixed(1) + '°C' : '未測'} / 傍晚：${eAvg !== null ? eAvg.toFixed(1) + '°C' : '未測'}\n`;
+            });
+            text += `5關知識挑戰得分：${quizScore} / 100 分`;
+
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast('報告數據已複製到剪貼簿！');
+            } catch (err) {
+                showToast('複製失敗，請手動選取表格', 'fa-solid fa-triangle-exclamation text-amber-400');
+            }
+            document.body.removeChild(ta);
+        }
+
+        // ---------- 本地儲存 ----------
+        function saveData() {
+            try {
+                localStorage.setItem('tku_microclimate_data', JSON.stringify(measurements));
+            } catch (e) {}
+        }
+
+        function loadData() {
+            try {
+                const saved = localStorage.getItem('tku_microclimate_data');
+                if (saved) measurements = JSON.parse(saved);
+                const savedName = localStorage.getItem('tku_microclimate_cert_name');
+                if (savedName) syncCertName(savedName);
+            } catch (e) {}
+        }
+
+        // 初始化
+        window.onload = function () {
+            loadData();
+            updateSpotUI();
+            updateMapPins();
+            goToStep(1);
+        };
+    </script>
+</body>
+</html>
